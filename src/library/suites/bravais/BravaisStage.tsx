@@ -616,6 +616,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             data-bravais-seam-axis={seam.rendered.axis ?? undefined}
             aria-label={t('libraryBravais.wallLabel')}
         >
+            <div className="bravais-safe-area-background" aria-hidden="true" />
             {/* 交接时关窗：透光档墙面之下的一层实色（与实色档的墙面同一份底色与光晕），开 / 关各淡 0.2s。 */}
             {backdropOpen && <div className="bravais-handoff-veil" data-veil={handoff.veilOn ? 'on' : 'off'} aria-hidden="true" />}
             <div

@@ -10,10 +10,8 @@ import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
 // the hand-written synonyms and generated pinyin that let "fps" or "tuxing" find the graphics page,
 // which no label spells out.
 
-/** Commands that land somewhere in the settings. A module constant so the search index caches. */
-const SETTINGS_TARGET_COMMANDS = COMMAND_PALETTE_COMMANDS.filter(command => command.settingsTarget);
-
 const MAX_HITS = 40;
+let settingsTargetCommands: typeof COMMAND_PALETTE_COMMANDS | undefined;
 
 export type SettingsSearchEntry = {
     sectionId: SettingsSectionId;
@@ -78,7 +76,8 @@ export const searchSettings = (
     const contains = (text: string) => normalizeSearchText(text).includes(normalizedQuery);
     const sectionHits = new Set<string>();
     const targetHits = new Set<string>();
-    matchCommandsExactly(query, SETTINGS_TARGET_COMMANDS, locale).forEach(command => {
+    settingsTargetCommands ??= COMMAND_PALETTE_COMMANDS.filter(command => command.settingsTarget);
+    matchCommandsExactly(query, settingsTargetCommands, locale).forEach(command => {
         const target = command.settingsTarget!;
         if (target.anchorId) {
             targetHits.add(target.anchorId);

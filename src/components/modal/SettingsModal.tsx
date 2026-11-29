@@ -1260,10 +1260,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             data-folia-settings-overlay="true"
             data-ponder-page-scope={activeTab === 'help' ? 'help-page' : 'settings-page'}
             className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-8 sm:px-5 sm:py-12"
-            style={{ backgroundColor: overlayBackground }}
             onMouseDown={handleOverlayMouseDown}
             onClick={(event) => handleBackdropClose(event, onClose)}
         >
+            <div className="st-window-scrim pointer-events-none absolute inset-0" style={{ backgroundColor: overlayBackground }} />
             <motion.div
                 {...panelMotion}
                 transition={shellTransition}

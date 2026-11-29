@@ -70,6 +70,26 @@ body {
   background: var(--bg-color);
 }
 
+.bravais-safe-area-background {
+  display: none;
+}
+
+.folia-ios [data-wall-handoff-layer="home"] .bravais-root:not(.is-backdrop-open),
+.folia-ios [data-wall-handoff-layer="home"][data-home-empty-playback] .bravais-root {
+  overflow: visible;
+  background: transparent;
+}
+
+.folia-ios [data-wall-handoff-layer="home"] .bravais-root:not(.is-backdrop-open) > .bravais-safe-area-background,
+.folia-ios [data-wall-handoff-layer="home"][data-home-empty-playback] .bravais-root > .bravais-safe-area-background {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)) calc(-1 * env(safe-area-inset-left));
+  background: var(--bravais-wall-surface);
+  z-index: -1;
+}
+
 .folia-ios [data-testid="player-visual-surface"] > .visualizer-backdrop {
   overflow: visible;
 }

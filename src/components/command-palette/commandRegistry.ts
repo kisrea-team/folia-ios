@@ -1,4 +1,4 @@
-import { ALL_COMMAND_PALETTE_COMMANDS } from './commands';
+import { ALL_COMMAND_PALETTE_COMMANDS as COMMAND_PALETTE_COMMANDS } from './commands';
 import { matchesCommandPlatform, matchesCommandScope } from './availability';
 import { assertExecuteShortcutsArePrefixFree } from './executeShortcuts';
 import { getQueueSongMatches, getQueueSongMatchesFromEvaluation } from './queueSongMatches';
@@ -11,7 +11,7 @@ import type { CommandPaletteCommand, CommandPaletteContext } from './types';
 export { getQueueSongMatches, getQueueSongMatchesFromEvaluation };
 export { getCommandPaletteMatches, matchCommandsExactly, rankCommands } from './search/rankCommands';
 
-export const COMMAND_PALETTE_COMMANDS: CommandPaletteCommand[] = ALL_COMMAND_PALETTE_COMMANDS;
+export { COMMAND_PALETTE_COMMANDS };
 
 // The slices installed into the list at run time, each replaced whole by its setter.
 const installedSlices: Record<'suite-chrome' | 'provider-search' | 'source-switch' | 'song-note-tags', readonly CommandPaletteCommand[]> = {

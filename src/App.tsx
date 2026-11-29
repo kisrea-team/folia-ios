@@ -2834,6 +2834,7 @@ export default function App() {
             <div
                 className="absolute inset-0 z-10"
                 data-wall-handoff-layer="home"
+                data-home-empty-playback={!displaySong || undefined}
                 style={{
                     pointerEvents: shouldShowHomeSurface && !wallHandoff.active ? 'auto' : 'none',
                     visibility: isHomeSurfaceRevealed ? 'visible' : 'hidden',
