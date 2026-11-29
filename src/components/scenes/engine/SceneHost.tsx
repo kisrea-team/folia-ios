@@ -346,7 +346,7 @@ const SceneStage: React.FC<{ definition: SceneDefinition; rendererProps: Rendere
                 <div ref={boxRef} className="pointer-events-none absolute inset-0" />
                 {!hidden && plan.surfaces.filter(surface => !surface.background).map(surfaceBox)}
                 {!hidden && plan.overlayLyrics && <VisualizerRenderer {...borrowed(true, false)} />}
-                {chrome.backButton}
+                <div className="player-scene-chrome contents">{chrome.backButton}</div>
             </div>
         </>
     );

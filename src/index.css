@@ -52,6 +52,44 @@ body {
   overflow: hidden;
 }
 
+/* iOS draws the player background behind system chrome while its content stays in the safe area. */
+.folia-ios [data-folia-app-shell] {
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: auto;
+  height: auto;
+  overflow: visible;
+  transform: translateZ(0);
+}
+
+.folia-ios [data-folia-app-shell]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)) calc(-1 * env(safe-area-inset-left));
+  background: var(--bg-color);
+}
+
+.folia-ios [data-testid="player-visual-surface"] > .visualizer-backdrop {
+  overflow: visible;
+}
+
+.folia-ios [data-testid="player-visual-surface"] > .visualizer-backdrop > .visualizer-backdrop-background,
+.folia-ios [data-testid="player-visual-surface"] > [data-scene] {
+  inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)) calc(-1 * env(safe-area-inset-left));
+}
+
+.folia-ios [data-testid="player-visual-surface"] > [data-scene] > .player-scene-chrome {
+  display: block;
+  position: absolute;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  pointer-events: none;
+}
+
+.folia-ios .app-status-toast-host {
+  top: calc(30px + env(safe-area-inset-top));
+}
+
 body:lang(vi) {
   font-family: 'Inter', "Segoe UI", system-ui, var(--font-cjk-sans), sans-serif;
 }

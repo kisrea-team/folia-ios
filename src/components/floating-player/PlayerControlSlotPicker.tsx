@@ -73,12 +73,17 @@ const PlayerControlSlotPicker: React.FC<PlayerControlSlotPickerProps> = ({
 
     const viewportWidth = typeof window === 'undefined' ? PICKER_WIDTH_PX : window.innerWidth;
     const viewportHeight = typeof window === 'undefined' ? 0 : window.innerHeight;
-    const width = Math.min(PICKER_WIDTH_PX, viewportWidth - VIEWPORT_MARGIN_PX * 2);
+    const safeBounds = typeof document === 'undefined' ? undefined
+        : document.querySelector('.folia-ios [data-folia-app-shell]')?.getBoundingClientRect();
+    const safeLeft = safeBounds?.left ?? 0;
+    const safeRight = safeBounds?.right ?? viewportWidth;
+    const width = Math.min(PICKER_WIDTH_PX, Math.max(0, safeRight - safeLeft - VIEWPORT_MARGIN_PX * 2));
     const left = Math.min(
-        Math.max(anchorRect.left + anchorRect.width / 2 - width / 2, VIEWPORT_MARGIN_PX),
-        viewportWidth - width - VIEWPORT_MARGIN_PX,
+        Math.max(anchorRect.left + anchorRect.width / 2 - width / 2, safeLeft + VIEWPORT_MARGIN_PX),
+        safeRight - width - VIEWPORT_MARGIN_PX,
     );
     const bottom = viewportHeight - anchorRect.top + ANCHOR_GAP_PX;
+    const maxHeight = safeBounds ? Math.max(0, viewportHeight - bottom - safeBounds.top - VIEWPORT_MARGIN_PX) : undefined;
 
     // 墨色自己定，不跟着 --text-primary 走：浮层是 portal 到 body 的，body 那一层拿到的
     // 是歌曲主题色（深色封面取出来的白），而底色按 isDaylight 是白玻璃——浅色模式下就成了白字白底。
@@ -96,7 +101,7 @@ const PlayerControlSlotPicker: React.FC<PlayerControlSlotPickerProps> = ({
             data-testid="player-control-slot-picker"
             className={`fixed z-[140] rounded-3xl p-2 ${capsuleGlassClass(isDaylight)}`}
             // 和进度条胶囊同一层玻璃，边沿是播放页面板那条 1px 线。
-            style={{ left, bottom, width, ...capsuleGlassStyle(isDaylight), color: ink }}
+            style={{ left, bottom, width, maxHeight, overflowY: safeBounds ? 'auto' : undefined, ...capsuleGlassStyle(isDaylight), color: ink }}
             initial={{ opacity: 0, y: 8, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}

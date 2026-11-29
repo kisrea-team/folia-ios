@@ -32,6 +32,9 @@ private final class MusicBridgeViewController: CAPBridgeViewController {
         controller?.add(ThemeColorHandler(owner: self), name: "foliaSafeAreaColor")
         controller?.addUserScript(WKUserScript(source: """
             (() => {
+                document.documentElement.classList.add('folia-ios');
+                const viewport = document.querySelector('meta[name="viewport"]');
+                if (viewport) viewport.content += ', viewport-fit=cover';
                 let previous = '';
                 let root;
                 const styleObserver = new MutationObserver(() => update());
@@ -114,18 +117,17 @@ private final class SafeAreaViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
 
-        // The web viewport itself stays inside UIKit's safe area. This covers fixed controls,
-        // body portals and full-height pages together, including side insets after rotation.
+        // Let the web background paint behind the system bars; CSS keeps the app content safe.
         addChild(bridgeController)
         let bridgeView: UIView = bridgeController.view
+        bridgeController.webView?.scrollView.contentInsetAdjustmentBehavior = .never
         bridgeView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(bridgeView)
-        let safeArea = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            bridgeView.topAnchor.constraint(equalTo: safeArea.topAnchor),
-            bridgeView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
-            bridgeView.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
-            bridgeView.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor),
+            bridgeView.topAnchor.constraint(equalTo: view.topAnchor),
+            bridgeView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bridgeView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            bridgeView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         bridgeController.didMove(toParent: self)
     }

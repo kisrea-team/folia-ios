@@ -125,16 +125,18 @@ const VisualizerBackdrop: React.FC<VisualizerBackdropProps> = ({ entry, props, t
     const surfaceShowing = useSurfaceShowing() && !props.isPreviewMode && !props.staticMode;
 
     return (
-        <div ref={setPointerArea} className="relative w-full h-full overflow-hidden" style={{ opacity: props.visualizerOpacity ?? 1 }}>
-            <VisualizerBackdropLayers
-                theme={props.theme}
-                audioPower={props.audioPower}
-                audioBands={props.audioBands}
-                sharedProps={entry.background ? { ...props, background: entry.background(props) } : props}
-                renderBackground={entry.background !== false && !surfaceShowing}
-                transition={transition}
-                waits={waits}
-            />
+        <div ref={setPointerArea} className="visualizer-backdrop relative w-full h-full overflow-hidden" style={{ opacity: props.visualizerOpacity ?? 1 }}>
+            <div className="visualizer-backdrop-background absolute inset-0">
+                <VisualizerBackdropLayers
+                    theme={props.theme}
+                    audioPower={props.audioPower}
+                    audioBands={props.audioBands}
+                    sharedProps={entry.background ? { ...props, background: entry.background(props) } : props}
+                    renderBackground={entry.background !== false && !surfaceShowing}
+                    transition={transition}
+                    waits={waits}
+                />
+            </div>
             {showStageLayers && <FoliumStageLayerSlot slot="player.stage.back" {...stageProps} />}
             <VisualizerBackdropContext.Provider value={frame}>
                 {children}
