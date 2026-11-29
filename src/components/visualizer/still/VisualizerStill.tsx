@@ -41,10 +41,10 @@ const VisualizerStill: React.FC<VisualizerSharedProps> = ({
                 isDaylight,
             }}
             renderBackground={false}
-            className="visualizer-still"
+            className="visualizer-still ios-full-bleed-visualizer"
         >
             <div
-                className={`absolute inset-0 z-0 pointer-events-none ${isDaylight ? 'opacity-30 mix-blend-multiply' : 'opacity-[0.65]'} bg-[radial-gradient(ellipse_at_center,transparent_0%,#000_100%)]`}
+                className={`ios-full-bleed-render absolute inset-0 z-0 pointer-events-none ${isDaylight ? 'opacity-30 mix-blend-multiply' : 'opacity-[0.65]'} bg-[radial-gradient(ellipse_at_center,transparent_0%,#000_100%)]`}
             />
 
             {showText && (

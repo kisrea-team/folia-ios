@@ -140,8 +140,9 @@ const VisualizerMetaphor: React.FC<VisualizerMetaphorProps> = (props) => {
             audioBands={audioBands}
             sharedProps={props}
             renderBackground={false}
+            className="ios-full-bleed-visualizer"
         >
-            <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+            <div className="ios-full-bleed-render pointer-events-none absolute inset-0 z-10 overflow-hidden">
                 <div ref={hostRef} className="absolute inset-0" aria-hidden="true" />
                 {runtimeFailed && (
                     <div

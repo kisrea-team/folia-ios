@@ -237,8 +237,9 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
             audioBands={audioBands}
             sharedProps={props}
             renderBackground={false}
+            className="ios-full-bleed-visualizer"
         >
-            <div className="absolute inset-0 z-10 overflow-hidden">
+            <div className="ios-full-bleed-render absolute inset-0 z-10 overflow-hidden">
                 {/* 拖拽旋转、缩放要收到指针，所以这一层不是 pointer-events-none；预览里不接拖拽。 */}
                 <div
                     ref={hostRef}

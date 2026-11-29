@@ -74,8 +74,17 @@ body {
   overflow: visible;
 }
 
+.folia-ios [data-testid="player-visual-surface"] > .visualizer-backdrop .ios-full-bleed-visualizer {
+  overflow: visible;
+}
+
+.folia-ios [data-testid="player-visual-surface"] > .visualizer-backdrop .ios-full-bleed-render {
+  inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)) calc(-1 * env(safe-area-inset-left));
+}
+
 .folia-ios [data-testid="player-visual-surface"] > .visualizer-backdrop > .visualizer-backdrop-background,
-.folia-ios [data-testid="player-visual-surface"] > [data-scene] {
+.folia-ios [data-testid="player-visual-surface"] > [data-scene],
+.folia-ios [data-testid="surface-playback-host"] {
   inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)) calc(-1 * env(safe-area-inset-left));
 }
 
