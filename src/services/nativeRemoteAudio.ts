@@ -59,7 +59,7 @@ export const proxyNativeRemoteAudioUrl = async (url: string, isCurrent?: () => b
             timer = setInterval(() => {
                 if (isCurrent()) return;
                 clearInterval(timer);
-                void plugin.cancelRemoteAudio({ requestId }).catch((error: unknown) =>
+                void plugin.cancelRemoteAudio?.({ requestId })?.catch((error: unknown) =>
                     console.warn('[NativeRemoteAudio] cancellation failed', error));
             }, 200);
         }
