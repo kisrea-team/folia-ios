@@ -178,7 +178,7 @@ describe('restorePlaybackSourceForSong (online)', () => {
             hasFallbackSource: true,
         });
         await expect(result).resolves.toBe('failed');
-        expect(loadAudioSourceMock).toHaveBeenCalledWith(song, 'high', null, {});
+        expect(loadAudioSourceMock).toHaveBeenCalledWith(song, 'high', null, { isCurrent: expect.any(Function) });
         expect(setStatusMsgMock).not.toHaveBeenCalled();
         expect(setAudioSrcMock).not.toHaveBeenCalled();
     });

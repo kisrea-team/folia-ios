@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isCapacitorIos } from '../../../../../platform/runtime';
 import {
-    IOS_API_SOURCES, normalizeIosApiEndpoint, readIosSourcePreferences, saveIosSourcePreferences,
+    IOS_API_SOURCES, readIosSourcePreferences, saveIosSourcePreferences,
     type IosSourceMode,
 } from '../../../../../stores/iosSourcePreferences';
 import { Button, Group, Row, Segmented, Status, TextField, option, type SettingsGroupDef } from '../../kit';
@@ -24,17 +24,11 @@ export const IosSourceConnection = () => {
     const [error, setError] = useState<'invalid' | 'save' | null>(null);
 
     const save = () => {
-        const endpoints = { ...draft.endpoints };
-        for (const source of IOS_API_SOURCES) {
-            const endpoint = normalizeIosApiEndpoint(endpoints[source]);
-            if (endpoint === null) {
+        try {
+            if (!saveIosSourcePreferences(draft)) {
                 setError('invalid');
                 return;
             }
-            endpoints[source] = endpoint;
-        }
-        try {
-            saveIosSourcePreferences({ mode: draft.mode, endpoints });
         } catch {
             setError('save');
             return;
@@ -51,10 +45,13 @@ export const IosSourceConnection = () => {
                         { value: 'native', label: t('sourcesSettings.iosNative') },
                         { value: 'external', label: t('sourcesSettings.iosExternal') },
                     ]}
-                    onChange={mode => setDraft(current => ({ ...current, mode }))}
+                    onChange={mode => {
+                        setError(null);
+                        setDraft(current => ({ ...current, mode }));
+                    }}
                 />
             </Row>
-            {IOS_API_SOURCES.map(source => (
+            {draft.mode === 'external' && IOS_API_SOURCES.map(source => (
                 <Row key={source} option={ENDPOINTS[source]}>
                     <TextField
                         type="url"

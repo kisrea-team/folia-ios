@@ -19,6 +19,16 @@ afterEach(() => {
 });
 
 describe('iOS source settings', () => {
+    it('can switch to native with an invalid draft and keeps the last saved external endpoints', () => {
+        const endpoints = { netease: 'https://music.example.test', kugou: '', qq: '' };
+        expect(saveIosSourcePreferences({ mode: 'external', endpoints })).toBe(true);
+        const invalid = { ...endpoints, qq: 'http://example.test' };
+        expect(saveIosSourcePreferences({ mode: 'external', endpoints: invalid })).toBe(false);
+        expect(readIosSourcePreferences()).toEqual({ mode: 'external', endpoints });
+        expect(saveIosSourcePreferences({ mode: 'native', endpoints: invalid })).toBe(true);
+        expect(readIosSourcePreferences()).toEqual({ mode: 'native', endpoints });
+    });
+
     it('defaults to external and lets a saved choice override the build configuration', () => {
         vi.stubEnv('VITE_IOS_NATIVE_SOURCES', '');
         expect(readIosSourcePreferences().mode).toBe('external');

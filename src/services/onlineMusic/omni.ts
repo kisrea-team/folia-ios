@@ -1518,8 +1518,8 @@ export const omni = {
     },
 
     // The iOS file exists only for playback. Keep the provider URL in prefetch and carry its metadata to the file.
-    async resolveIosPlaybackAudioUrl(url: string): Promise<string> {
-        const playableUrl = await proxyNativeRemoteAudioUrl(url);
+    async resolveIosPlaybackAudioUrl(url: string, isCurrent?: () => boolean): Promise<string> {
+        const playableUrl = await proxyNativeRemoteAudioUrl(url, isCurrent);
         if (playableUrl !== url) {
             const metadata = audioSourceLevels.get(audioSourceLevelKey(url));
             if (metadata) noteAudioSourceLevel(playableUrl, metadata);

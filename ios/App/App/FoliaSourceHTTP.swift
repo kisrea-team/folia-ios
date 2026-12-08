@@ -9,6 +9,7 @@ final class FoliaSourceHTTP: CAPPlugin, CAPBridgedPlugin {
     let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "httpRequest", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "registerRemoteAudio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancelRemoteAudio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cookiesGetBatch", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cookiesSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cookiesRemove", returnType: CAPPluginReturnPromise),
@@ -24,6 +25,15 @@ final class FoliaSourceHTTP: CAPPlugin, CAPBridgedPlugin {
     private static let audioLimit: Int64 = 64 * 1024 * 1024
     private static let audioDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("FoliaSourceAudio")
     private static let audioCacheQueue = DispatchQueue(label: "FoliaSourceAudio")
+    private let downloadQueue = DispatchQueue(label: "FoliaSourceAudio.requests")
+    private var downloads: [String: URLSessionDownloadTask] = [:]
+
+    @objc func cancelRemoteAudio(_ call: CAPPluginCall) {
+        if let id = call.getString("requestId") {
+            downloadQueue.sync { downloads[id]?.cancel() }
+        }
+        call.resolve()
+    }
 
     fileprivate static func isAllowedHost(_ host: String) -> Bool {
         hosts.contains { host == $0 || host.hasSuffix("." + $0) }
@@ -65,8 +75,12 @@ final class FoliaSourceHTTP: CAPPlugin, CAPBridgedPlugin {
         } else if url.host?.hasSuffix(".music.126.net") == true {
             request.setValue("https://music.163.com/", forHTTPHeaderField: "Referer")
         }
-        session.downloadTask(with: request) { temporaryFile, response, error in
-            defer { session.finishTasksAndInvalidate() }
+        let id = call.getString("requestId")
+        let task = session.downloadTask(with: request) { temporaryFile, response, error in
+            defer {
+                if let id { self.downloadQueue.sync { self.downloads[id] = nil } }
+                session.finishTasksAndInvalidate()
+            }
             guard error == nil, let temporaryFile, let response = response as? HTTPURLResponse,
                   response.statusCode == 200,
                   let mime = response.mimeType?.lowercased(),
@@ -86,7 +100,11 @@ final class FoliaSourceHTTP: CAPPlugin, CAPBridgedPlugin {
             } catch {
                 call.reject("The iOS bridge could not save the audio file")
             }
-        }.resume()
+        }
+        downloadQueue.sync {
+            if let id { downloads[id] = task }
+            task.resume()
+        }
     }
 
     private static func storeAudio(

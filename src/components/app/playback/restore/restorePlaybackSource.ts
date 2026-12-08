@@ -37,7 +37,7 @@ import { getSongCoverUrl } from '../../../../services/onlineMusic/songMetadata';
 import { useOnlineProviderAccountStore } from '../../../../stores/useOnlineProviderAccountStore';
 import { setStatusMessage as setStatusMsg, useStatusMessageStore } from '../../../../stores/useStatusMessageStore';
 import { setActiveLocalLyricsSource, setAudioSrc, setCachedCoverUrl, setCurrentSong, setDuration, usePlaybackStore } from '../../../../stores/usePlaybackStore';
-import { askedSongKeyRef, keepSongsOfProvidersStanding, providerDropsSoFar, replaceShownSong } from '../currentSong';
+import { askedSongKeyRef, iosAudioLoadStillWanted, keepSongsOfProvidersStanding, providerDropsSoFar, replaceShownSong } from '../currentSong';
 import { onlineFailureToast } from '../source/onlineFailureToast';
 import { loadLocalSongAudio, loadLocalSongHifiSource, loadNavidromeSongAudio, loadOnlineSongAudio } from '../source/songAudioSource';
 import { useLyricSettingsStore } from '../../../../stores/useLyricSettingsStore';
@@ -171,6 +171,7 @@ const restoreSourceForSong = async (
 ): Promise<RestorePlaybackSourceOutcome> => {
     let restoredSongKey = getPlaybackSongKey(song);
     const overtaken = () => !stillWanted() || askedSongKeyRef.current !== restoredSongKey;
+    const audioWanted = iosAudioLoadStillWanted(() => !overtaken());
     // A sign-out of another platform while this restore waits takes that platform's songs out of the queue it
     // writes and saves as well (as a play does, see keepSongsOfProvidersStanding): the store's queue lost them already.
     const providerDropsAtStart = providerDropsSoFar();
@@ -408,9 +409,9 @@ const restoreSourceForSong = async (
     // Where the platform could not be reached the load asks again by itself while the restore is wanted,
     // unless the caller has a source to fall back on.
     const audioResult = await loadOnlineSongAudio(song, audioQuality, null, hasFallbackSource
-        ? {}
-        : { retry: { isCurrent: () => !overtaken() } });
-    if (overtaken()) {
+        ? { isCurrent: audioWanted }
+        : { retry: { isCurrent: audioWanted } });
+    if (!audioWanted()) {
         // Never played: nothing holds this URL.
         if (audioResult.kind === 'ok' && audioResult.blobUrl) URL.revokeObjectURL(audioResult.blobUrl);
         return 'stale';
