@@ -12,7 +12,7 @@ import {
     replacePlaybackSongWhereQueued,
 } from '../../../../utils/appPlaybackGuards';
 import { setAudioSrc, setCurrentSong, setPlayQueue, usePlaybackStore } from '../../../../stores/usePlaybackStore';
-import { askedSongKeyRef, startOfAskedSong } from '../currentSong';
+import { askedSongKeyRef, iosAudioLoadStillWanted, startOfAskedSong } from '../currentSong';
 import { loadOnlineSongAudio } from '../source/songAudioSource';
 import { onlineFailureOf, type OnlineFailure } from '../../../../services/onlineMusic/failure/onlineFailureCase';
 
@@ -153,8 +153,10 @@ export const createOnlineRecoveryController = ({
             }
 
             try {
-                const audioResult = await loadOnlineSongAudio(song, audioQuality, null, { bypassMediaCache });
-                if (askedSongKeyRef.current !== songKey || startOfAskedSong() !== start || !audioRef.current) {
+                const isCurrent = iosAudioLoadStillWanted(() =>
+                    askedSongKeyRef.current === songKey && startOfAskedSong() === start && !!audioRef.current);
+                const audioResult = await loadOnlineSongAudio(song, audioQuality, null, { bypassMediaCache, isCurrent });
+                if (!isCurrent()) {
                     if (audioResult.kind === 'ok' && audioResult.blobUrl) {
                         URL.revokeObjectURL(audioResult.blobUrl);
                     }
@@ -194,7 +196,7 @@ export const createOnlineRecoveryController = ({
                     );
                 }
 
-                pendingResumeTimeRef.current = Math.max(0, resumeAt ?? audioRef.current.currentTime ?? 0);
+                pendingResumeTimeRef.current = Math.max(0, resumeAt ?? audioRef.current?.currentTime ?? 0);
                 // A fresh address must not undo a pause pressed while it was asked for.
                 shouldAutoPlayRef.current = autoplay && (shouldAutoplay?.() ?? true);
                 currentOnlineAudioUrlFetchedAtRef.current = audioResult.fetchedAt;

@@ -43,18 +43,32 @@ const kugouHttpPlaybackUrl = (url: string): string => {
     }
 };
 
-export const proxyNativeRemoteAudioUrl = async (url: string): Promise<string> => {
+export const proxyNativeRemoteAudioUrl = async (url: string, isCurrent?: () => boolean): Promise<string> => {
     if (!url || typeof window === 'undefined') return url;
     const plugin = (window as any).Capacitor?.Plugins?.FoliaNative;
     if (!plugin?.registerRemoteAudio) return url;
     const ios = isCapacitorIos();
-    if (ios && (!/^https?:/i.test(url) || readIosSourcePreferences().mode !== 'native' || await canReadAudioInWebView(url))) return url;
+    if (ios && (!/^https?:/i.test(url) || readIosSourcePreferences().mode !== 'native'
+        || isCurrent?.() === false || await canReadAudioInWebView(url) || isCurrent?.() === false)) return url;
     const target = ios ? url : kugouHttpPlaybackUrl(url);
+    let timer: ReturnType<typeof setInterval> | undefined;
     try {
-        const result = await plugin.registerRemoteAudio({ url: target });
+        const requestId = ios && isCurrent ? crypto.randomUUID() : undefined;
+        const pending = plugin.registerRemoteAudio(requestId ? { url: target, requestId } : { url: target });
+        if (requestId && isCurrent) {
+            timer = setInterval(() => {
+                if (isCurrent()) return;
+                clearInterval(timer);
+                void plugin.cancelRemoteAudio({ requestId }).catch((error: unknown) =>
+                    console.warn('[NativeRemoteAudio] cancellation failed', error));
+            }, 200);
+        }
+        const result = await pending;
         return typeof result?.url === 'string' && result.url ? result.url : url;
     } catch (error) {
-        console.warn('[NativeRemoteAudio] proxy registration failed', error);
+        if (!ios || isCurrent?.() !== false) console.warn('[NativeRemoteAudio] proxy registration failed', error);
         return url;
+    } finally {
+        clearInterval(timer);
     }
 };

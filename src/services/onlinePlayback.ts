@@ -136,6 +136,7 @@ export type OnlineAudioSourceResult =
     | { kind: 'unavailable'; failure: OnlineFailure };
 
 export interface LoadOnlineAudioSourceOptions {
+    isCurrent?: () => boolean;
     // The media cache's copy is passed over: it is the copy that just failed to play.
     bypassMediaCache?: boolean;
     // Where the platform could not be reached, asks again by itself (`autoRetryDelaysMs`) as long as
@@ -163,6 +164,7 @@ export async function loadOnlineSongAudioSource(
     prefetched: PrefetchedSongData | null,
     options: LoadOnlineAudioSourceOptions = {},
 ): Promise<OnlineAudioSourceResult> {
+    const isCurrent = options.isCurrent ?? options.retry?.isCurrent;
     // The copy in the media cache is taken only where it was fetched at the level the option now
     // means for this song's provider, or at an unknown one. A copy of another level is passed
     // over for a URL of the level asked for: the option decides what plays, cached or not.
@@ -235,7 +237,7 @@ export async function loadOnlineSongAudioSource(
         const preview = omni.isPreviewAudioSource(prefetchedUrl);
         return {
             kind: 'ok',
-            audioSrc: isCapacitorIos() ? await omni.resolveIosPlaybackAudioUrl(prefetchedUrl) : prefetchedUrl,
+            audioSrc: isCapacitorIos() ? await omni.resolveIosPlaybackAudioUrl(prefetchedUrl, isCurrent) : prefetchedUrl,
             replayGain,
             preview,
         };
@@ -278,7 +280,7 @@ export async function loadOnlineSongAudioSource(
         // 预取/记录用平台给的原始地址（blob 只活在这一个会话），播放才用 blob。
         const playableUrl = thrown === undefined ? toPlayableAudioUrl(source?.url) : null;
         const playUrl = playableUrl && await (
-            isCapacitorIos() ? omni.resolveIosPlaybackAudioUrl(playableUrl) : androidProxiedAudioUrl(playableUrl, providerId)
+            isCapacitorIos() ? omni.resolveIosPlaybackAudioUrl(playableUrl, isCurrent) : androidProxiedAudioUrl(playableUrl, providerId)
         );
         if (playUrl && playableUrl) {
             const replayGain = applyOnlineAudioSourceMetadata(song, source?.replayGain).replayGain;

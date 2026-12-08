@@ -43,6 +43,15 @@ export const readIosSourcePreferences = (): IosSourcePreferences => {
     }
 };
 
-export const saveIosSourcePreferences = (preferences: IosSourcePreferences): void => {
-    setStoredJson(STORAGE_KEY, preferences);
+export const saveIosSourcePreferences = (preferences: IosSourcePreferences): boolean => {
+    const endpoints = readIosSourcePreferences().endpoints;
+    if (preferences.mode === 'external') {
+        for (const source of IOS_API_SOURCES) {
+            const endpoint = normalizeIosApiEndpoint(preferences.endpoints[source]);
+            if (endpoint === null) return false;
+            endpoints[source] = endpoint;
+        }
+    }
+    setStoredJson(STORAGE_KEY, { mode: preferences.mode, endpoints });
+    return true;
 };

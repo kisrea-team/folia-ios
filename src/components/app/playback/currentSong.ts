@@ -1,4 +1,5 @@
 import type { SongResult } from '../../../types';
+import { isCapacitorIos } from '../../../platform/runtime';
 import { getOnlineProviderIdForSong, getPlaybackSongKey } from '../../../utils/appPlaybackGuards';
 import { setCurrentSong, usePlaybackStore } from '../../../stores/usePlaybackStore';
 
@@ -64,6 +65,13 @@ export const askedSongKeyRef: AskedSongKeyRef = {
 };
 
 let playsStarted = 0;
+
+// A newer play starts loading before it can replace the shown song. Its iOS download takes priority.
+export const iosAudioLoadStillWanted = (current: () => boolean): (() => boolean) => {
+    if (!isCapacitorIos()) return current;
+    const started = playsStarted;
+    return () => playsStarted === started && current();
+};
 let playsDropped = 0;
 /**
  * The plays started since the last drop that have not been abandoned, oldest first (for

@@ -4,7 +4,7 @@ GitHub Actions 的 **Build iOS** 使用 `macos-26` 和仓库指定的 Node 版�
 
 在 `zitons/folia-android` 默认分支上，由 push 或手动运行触发的每次成功构建都会将 `Folia-iOS-unsigned.ipa` 发布到 GitHub Releases。标签格式为 `ios-build-<运行编号>-<重试编号>`。其他分支和 PR 构建的 IPA 可以在运行详情的 **Artifacts** 下载。构建无需 Apple 证书或仓库 Secrets。在普通 iPhone 上安装前需要自行签名。
 
-iOS 的 WebView 由原生控制器约束在 UIKit 安全区内。`capacitor.config.json` 的 iOS 插件列表排除了会自行调整 WebView 坐标的 StatusBar 插件。
+iOS 的 WebView 铺满原生视图，页面用 CSS 为控件留出安全区。按屏幕区域查找组件和样式文件，见 [iPhone 界面组件索引](UI-COMPONENTS.md)。
 
 ### 音源和实测范围
 
