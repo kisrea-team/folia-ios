@@ -2,7 +2,6 @@
 // Routes Kuwo/Bodian and other provider audio through a native fallback when needed.
 
 import { isCapacitorIos } from '../platform/runtime';
-import { readIosSourcePreferences } from '../stores/iosSourcePreferences';
 
 const webFetch = globalThis.fetch.bind(globalThis);
 
@@ -48,7 +47,7 @@ export const proxyNativeRemoteAudioUrl = async (url: string, isCurrent?: () => b
     const plugin = (window as any).Capacitor?.Plugins?.FoliaNative;
     if (!plugin?.registerRemoteAudio) return url;
     const ios = isCapacitorIos();
-    if (ios && (!/^https?:/i.test(url) || readIosSourcePreferences().mode !== 'native'
+    if (ios && (!/^https?:/i.test(url)
         || isCurrent?.() === false || await canReadAudioInWebView(url) || isCurrent?.() === false)) return url;
     const target = ios ? url : kugouHttpPlaybackUrl(url);
     let timer: ReturnType<typeof setInterval> | undefined;
