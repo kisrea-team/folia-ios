@@ -20,6 +20,11 @@ final class FoliaSourceHTTP: CAPPlugin, CAPBridgedPlugin {
         "music.163.com", "126.net", "qq.com", "gtimg.cn", "qlogo.cn",
         "tencentmusic.com", "kugou.com", "kgimg.com", "kuwo.cn", "api.qrserver.com",
         "github.com", "api.github.com", "gh-proxy.org",
+        // Qishui sign-in, catalog, artwork, and unencrypted media. Keep in step with the web bridge.
+        "qishui.com", "douyin.com", "douyinpic.com", "douyinstatic.com", "byteimg.com",
+        "365yg.com", "douyinvod.com", "douyinscdn.com", "bytefcdn.com", "bytecdn.cn", "byteicdn.com",
+        "ibytedtos.com", "pstatp.com", "snssdk.com", "bytedance.com", "bytetos.com",
+        "volcvideo.com", "volccdn.com", "volces.com", "volcengineapi.com", "zijieapi.com", "zjcdn.com",
     ]
     private let cookies = HTTPCookieStorage.shared
     private static let audioLimit: Int64 = 64 * 1024 * 1024
