@@ -245,7 +245,7 @@ const ANDROID_SOURCE_REGISTRARS: ReadonlyArray<readonly [string, () => string[]]
 
 export const registerIosHttpSources = (): string[] => {
     installAndroidBridgeFetch();
-    return [registerNetease, registerKugou, registerQq, registerBodian].flatMap(register => {
+    return [registerNetease, registerKugou, registerQq, registerBodian, registerQishui].flatMap(register => {
         try {
             return register();
         } catch (error) {
