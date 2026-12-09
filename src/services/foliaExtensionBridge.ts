@@ -4,6 +4,8 @@ const PAGE_SOURCE = 'folia-web-page';
 const BRIDGE_SOURCE = 'folia-extension-bridge';
 const BRIDGE_PING_TIMEOUT_MS = 800;
 const BRIDGE_REQUEST_TIMEOUT_MS = 45_000;
+// The native lookup can refresh a client token, try full and preview streams, then query two public endpoints.
+const FALLBACK_AUDIO_TIMEOUT_MS = 180_000;
 
 export const FOLIA_EXTENSION_API_BASE = 'extension';
 
@@ -135,11 +137,14 @@ export const requestFoliaExtension = async <T = unknown>(
   }
 
   const id = createRequestId();
+  const timeoutMs = bridgeExtensionId.startsWith('folia-native-')
+    && request.provider === 'qishui' && request.operation === 'audio'
+    ? FALLBACK_AUDIO_TIMEOUT_MS : BRIDGE_REQUEST_TIMEOUT_MS;
   return await new Promise<T>((resolve, reject) => {
     const timer = window.setTimeout(() => {
       pendingRequests.delete(id);
       reject(new Error('FOLIA_EXTENSION_BRIDGE_TIMEOUT'));
-    }, BRIDGE_REQUEST_TIMEOUT_MS);
+    }, timeoutMs);
 
     pendingRequests.set(id, {
       resolve: resolve as (value: unknown) => void,

@@ -152,7 +152,8 @@ export const PLATFORM_NAME_PLACES: Record<string, PlatformNamePlace> = {
     "src/nativeBridge/api/cookies.js": { n: { kugou: 9, netease: 9, qq: 52 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质' },
     "src/nativeBridge/api/eapi.js": { n: { netease: 7 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质' },
     "src/nativeBridge/api/folia.js": { n: { bodian: 3, kugou: 13, netease: 27, qq: 149, spotify: 3, qishui: 3 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质；路由表按平台名分发' },
-    "src/nativeBridge/api/qishui.js": { n: { qishui: 145 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质（0.7.22 安卓移植）' },
+    'src/nativeBridge/api/qishui.js': { n: { qishui: 150 }, kind: 'main', why: '手机原生桥的汽水协议实现，包括公开取流回退的接线' },
+    'src/nativeBridge/api/qishuiPublicAudio.js': { n: { qishui: 1 }, kind: 'main', why: '手机原生桥的汽水公开取流实现' },
     "src/nativeBridge/api/kugou.js": { n: { kugou: 271 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质' },
     "src/nativeBridge/api/libraryTrace.js": { n: { kugou: 1, netease: 1, qq: 1 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质' },
     "src/nativeBridge/api/login.js": { n: { kugou: 9, netease: 20, qq: 17 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质' },
@@ -170,7 +171,7 @@ export const PLATFORM_NAME_PLACES: Record<string, PlatformNamePlace> = {
     "src/services/nativeRemoteAudio.ts": { n: { bodian: 1 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质' },
     'src/utils/buildDiagnosticReport.ts': { n: { netease: 2, qq: 3, kugou: 1, appleMusic: 4 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质；appleMusic 的四行是伴随播放器的一节诊断（源在平台目录里）' },
     "src/utils/mediaDiagnostics.ts": { n: { netease: 1 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge，与桌面版的 server entry 同性质' },
-    'src/services/foliaExtensionBridge.ts': { n: { netease: 2, qq: 2, kugou: 2, bodian: 1, ytm: 1, spotify: 1, qishui: 1 }, kind: 'main', why: 'Android 原生桥：该平台的协议实现住在 nativeBridge / extension bridge，与桌面版 server entry 同性质' },
+    'src/services/foliaExtensionBridge.ts': { n: { netease: 2, qq: 2, kugou: 2, bodian: 1, ytm: 1, spotify: 1, qishui: 2 }, kind: 'main', why: '手机音源桥的请求路由及汽水音频回退的限时' },
     'src/nativeBridge/api/spotify.js': { n: { spotify: 70 }, kind: 'main', why: 'Spotify 的安卓侧桥实现，与桌面 electron/spotify 同性质' },
     'src/services/exportDiagnosticReport.ts': { n: { qq: 1 }, kind: 'main', why: '诊断导出时按文件名/来源标注平台名' },
 };
