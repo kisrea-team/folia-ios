@@ -89,7 +89,8 @@ final class FoliaSourceHTTP: CAPPlugin, CAPBridgedPlugin {
             guard error == nil, let temporaryFile, let response = response as? HTTPURLResponse,
                   response.statusCode == 200,
                   let mime = response.mimeType?.lowercased(),
-                  mime.hasPrefix("audio/") || mime == "application/octet-stream" else {
+                  mime.hasPrefix("audio/") || mime == "application/octet-stream"
+                    || Self.isQishuiAudioContainer(mime, host: response.url?.host) else {
                 call.reject("The music service did not return playable audio")
                 return
             }
@@ -112,6 +113,12 @@ final class FoliaSourceHTTP: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    private static func isQishuiAudioContainer(_ mime: String, host: String?) -> Bool {
+        // Some Qishui M4A streams are served as video/mp4 by the CDN.
+        guard mime == "video/mp4", let host = host?.lowercased() else { return false }
+        return host == "douyinvod.com" || host.hasSuffix(".douyinvod.com")
+    }
+
     private static func storeAudio(
         _ temporaryFile: URL, response: HTTPURLResponse, requestedAt: Date, digest: String
     ) throws -> URL {
@@ -132,7 +139,8 @@ final class FoliaSourceHTTP: CAPPlugin, CAPBridgedPlugin {
         }
         guard total <= 3 * audioLimit else { throw CocoaError(.fileWriteOutOfSpace) }
         let extensionByMime = ["audio/mpeg": "mp3", "audio/flac": "flac", "audio/x-flac": "flac",
-                               "audio/mp4": "m4a", "audio/aac": "aac", "audio/ogg": "ogg", "audio/wav": "wav"]
+                               "audio/mp4": "m4a", "video/mp4": "mp4", "audio/aac": "aac",
+                               "audio/ogg": "ogg", "audio/wav": "wav"]
         let knownExtensions = ["mp3", "flac", "m4a", "aac", "ogg", "wav", "opus", "mp4"]
         let suggested = (response.suggestedFilename as NSString?)?.pathExtension.lowercased() ?? ""
         let suffix = extensionByMime[response.mimeType?.lowercased() ?? ""]

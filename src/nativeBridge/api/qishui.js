@@ -3,6 +3,7 @@
 // response shapes, but signs with WebCrypto (crypto.subtle) and stores its account in localStorage.
 // HTTP goes through the WebView's fetch, which the Android shell answers through FoliaNative.httpRequest.
 import { noteLibraryStep } from './libraryTrace.js';
+import { LEVELS, rank, resolveQishuiPublicAudio } from './qishuiPublicAudio.js';
 
 export const QISHUI_UA = 'LunaOpenSDK/1.0.10';
 export const QISHUI_PREFIX = '/api/luna/v1/platform';
@@ -33,6 +34,8 @@ export const SESSION_KEY = 'qishuiSessionV1';
 export const DEVICE_KEY = 'qishuiDeviceId';
 
 const REQUEST_TIMEOUT_MS = 25000;
+const PUBLIC_AUDIO_TIMEOUT_MS = 8000;
+const PUBLIC_AUDIO_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36';
 const QR_TTL_MS = 5 * 60 * 1000;
 const CURSOR_TTL_MS = 5 * 60 * 1000;
 const CURSOR_PLAYLISTS = 32;
@@ -359,11 +362,11 @@ const warn = message => console.warn(message);
 
 // ── HTTP client ──────────────────────────────────────────────────────────────
 
-const timeoutSignal = () => {
-  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+const timeoutSignal = (timeoutMs) => {
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(timeoutMs);
   if (typeof AbortController === 'undefined') return undefined;
   const controller = new AbortController();
-  setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    setTimeout(() => controller.abort(), timeoutMs);
   return controller.signal;
 };
 
@@ -422,7 +425,7 @@ const mediaHost = (raw) => {
 function createClient({ sessions }) {
   let tokenEntry;
 
-  async function http(url, { body, headers = {}, form = false } = {}) {
+    async function http(url, { body, headers = {}, form = false, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
     let response;
     try {
       response = await fetch(url, {
@@ -435,9 +438,9 @@ function createClient({ sessions }) {
         ...(body === undefined ? {} : { body: form ? new URLSearchParams(body).toString() : JSON.stringify(body) }),
         credentials: 'omit',
         redirect: 'error',
-        signal: timeoutSignal(),
+                signal: timeoutSignal(timeoutMs),
         // The Android shell answers through FoliaNative.httpRequest; it otherwise stops at 15s.
-        foliaTimeoutMs: REQUEST_TIMEOUT_MS,
+                foliaTimeoutMs: timeoutMs,
       });
     } catch (cause) {
       throw new QishuiError('network', 'Qishui service could not be reached', undefined, { cause });
@@ -917,8 +920,7 @@ function createLibrary(client) {
 
 // ── playback ─────────────────────────────────────────────────────────────────
 
-const LEVELS = { medium: 'standard', higher: 'high', highest: 'high', lossless: 'lossless', hi_res: 'hires' };
-const rank = value => ['standard', 'high', 'lossless', 'hires'].indexOf(value);
+const PROTECTED_ONLY = 'Qishui returned protected audio only; decryption is disabled';
 const encrypted = item => Boolean(item.encrypt_info?.encrypt || item.encrypt_info?.spade_a || item.PlayAuth || Number(item.Encrypt || 0));
 const encryptedAuth = item => String(
   item?.encrypt_info?.spade_a || item?.encrypt_info?.SpadeA
@@ -1025,7 +1027,23 @@ async function resolveAudio(client, track, requested) {
     };
   }
   // Only encrypted audio came back: there is no address Folia can play, and decryption is disabled.
-  throw new QishuiError('unsupported', 'Qishui returned protected audio only; decryption is disabled');
+    throw new QishuiError('unsupported', PROTECTED_ONLY);
+}
+
+async function resolveTrackAudio(client, catalog, id, quality) {
+    try {
+        return await resolveAudio(client, await catalog.track(id), quality);
+    } catch (error) {
+        if (!(error instanceof QishuiError) || (error.code !== 'not-playable' && error.code !== 'auth-required'
+      && error.message !== PROTECTED_ONLY)) throw error;
+        const readJson = async url => (await client.http(url, {
+            headers: { 'user-agent': PUBLIC_AUDIO_UA }, timeoutMs: PUBLIC_AUDIO_TIMEOUT_MS,
+        })).data;
+        const fallback = await resolveQishuiPublicAudio(id, quality, readJson, mediaUrl).catch(() => null);
+        if (!fallback) throw error;
+        console.info(`[Qishui] Public audio issued: quality=${fallback.quality} preview=${fallback.preview}`);
+        return fallback;
+    }
 }
 
 // ── QR sign-in ───────────────────────────────────────────────────────────────
@@ -1269,7 +1287,7 @@ function createQishuiApi(sessions) {
           case 'lyrics': data = (await catalog.track(p.id)).display_info?.lyric_info || {}; break;
           case 'audio': {
             if (!['standard', 'high', 'lossless', 'hires'].includes(raw.quality)) throw new QishuiError('invalid-response', 'Invalid Qishui audio quality');
-            data = await resolveAudio(client, await catalog.track(p.id), raw.quality);
+                        data = await resolveTrackAudio(client, catalog, p.id, raw.quality);
             break;
           }
           case 'playlist_detail': case 'playlist_tracks':
