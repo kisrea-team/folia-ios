@@ -137,14 +137,14 @@ export const requestFoliaExtension = async <T = unknown>(
   }
 
   const id = createRequestId();
-  const timeoutMs = bridgeExtensionId.startsWith('folia-native-')
+    const timeoutMs = bridgeExtensionId.startsWith('folia-native-')
     && request.provider === 'qishui' && request.operation === 'audio'
-    ? FALLBACK_AUDIO_TIMEOUT_MS : BRIDGE_REQUEST_TIMEOUT_MS;
+        ? FALLBACK_AUDIO_TIMEOUT_MS : BRIDGE_REQUEST_TIMEOUT_MS;
   return await new Promise<T>((resolve, reject) => {
     const timer = window.setTimeout(() => {
       pendingRequests.delete(id);
       reject(new Error('FOLIA_EXTENSION_BRIDGE_TIMEOUT'));
-    }, timeoutMs);
+        }, timeoutMs);
 
     pendingRequests.set(id, {
       resolve: resolve as (value: unknown) => void,

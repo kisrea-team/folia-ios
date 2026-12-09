@@ -363,10 +363,10 @@ const warn = message => console.warn(message);
 // ── HTTP client ──────────────────────────────────────────────────────────────
 
 const timeoutSignal = (timeoutMs) => {
-  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(timeoutMs);
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(timeoutMs);
   if (typeof AbortController === 'undefined') return undefined;
   const controller = new AbortController();
-  setTimeout(() => controller.abort(), timeoutMs);
+    setTimeout(() => controller.abort(), timeoutMs);
   return controller.signal;
 };
 
@@ -425,7 +425,7 @@ const mediaHost = (raw) => {
 function createClient({ sessions }) {
   let tokenEntry;
 
-  async function http(url, { body, headers = {}, form = false, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
+    async function http(url, { body, headers = {}, form = false, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
     let response;
     try {
       response = await fetch(url, {
@@ -438,9 +438,9 @@ function createClient({ sessions }) {
         ...(body === undefined ? {} : { body: form ? new URLSearchParams(body).toString() : JSON.stringify(body) }),
         credentials: 'omit',
         redirect: 'error',
-        signal: timeoutSignal(timeoutMs),
+                signal: timeoutSignal(timeoutMs),
         // The Android shell answers through FoliaNative.httpRequest; it otherwise stops at 15s.
-        foliaTimeoutMs: timeoutMs,
+                foliaTimeoutMs: timeoutMs,
       });
     } catch (cause) {
       throw new QishuiError('network', 'Qishui service could not be reached', undefined, { cause });
@@ -1027,23 +1027,23 @@ async function resolveAudio(client, track, requested) {
     };
   }
   // Only encrypted audio came back: there is no address Folia can play, and decryption is disabled.
-  throw new QishuiError('unsupported', PROTECTED_ONLY);
+    throw new QishuiError('unsupported', PROTECTED_ONLY);
 }
 
 async function resolveTrackAudio(client, catalog, id, quality) {
-  try {
-    return await resolveAudio(client, await catalog.track(id), quality);
-  } catch (error) {
-    if (!(error instanceof QishuiError) || (error.code !== 'not-playable' && error.code !== 'auth-required'
+    try {
+        return await resolveAudio(client, await catalog.track(id), quality);
+    } catch (error) {
+        if (!(error instanceof QishuiError) || (error.code !== 'not-playable' && error.code !== 'auth-required'
       && error.message !== PROTECTED_ONLY)) throw error;
-    const readJson = async url => (await client.http(url, {
-      headers: { 'user-agent': PUBLIC_AUDIO_UA }, timeoutMs: PUBLIC_AUDIO_TIMEOUT_MS,
-    })).data;
-    const fallback = await resolveQishuiPublicAudio(id, quality, readJson, mediaUrl).catch(() => null);
-    if (!fallback) throw error;
-    console.info(`[Qishui] Public audio issued: quality=${fallback.quality} preview=${fallback.preview}`);
-    return fallback;
-  }
+        const readJson = async url => (await client.http(url, {
+            headers: { 'user-agent': PUBLIC_AUDIO_UA }, timeoutMs: PUBLIC_AUDIO_TIMEOUT_MS,
+        })).data;
+        const fallback = await resolveQishuiPublicAudio(id, quality, readJson, mediaUrl).catch(() => null);
+        if (!fallback) throw error;
+        console.info(`[Qishui] Public audio issued: quality=${fallback.quality} preview=${fallback.preview}`);
+        return fallback;
+    }
 }
 
 // ── QR sign-in ───────────────────────────────────────────────────────────────
@@ -1287,7 +1287,7 @@ function createQishuiApi(sessions) {
           case 'lyrics': data = (await catalog.track(p.id)).display_info?.lyric_info || {}; break;
           case 'audio': {
             if (!['standard', 'high', 'lossless', 'hires'].includes(raw.quality)) throw new QishuiError('invalid-response', 'Invalid Qishui audio quality');
-            data = await resolveTrackAudio(client, catalog, p.id, raw.quality);
+                        data = await resolveTrackAudio(client, catalog, p.id, raw.quality);
             break;
           }
           case 'playlist_detail': case 'playlist_tracks':
