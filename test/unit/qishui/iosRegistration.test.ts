@@ -1,4 +1,4 @@
-﻿import { expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { registerIosHttpSources } from '@/services/onlineMusic/web/androidSources';
 import { requestFoliaExtension } from '@/services/foliaExtensionBridge';
 import { requestQishui } from '../../../sources/qishui/client/qishuiTransport';
